@@ -1,0 +1,70 @@
+# Kronos CSV Finetuning Configuration
+# Copy this file and edit paths/parameters for your experiment.
+
+data:
+  data_path: "/path/to/your/data.csv"      # CSV with columns: timestamps, open, high, low, close, volume, amount
+  lookback_window: 512                       # Number of historical candlesticks per training window
+  predict_window: 48                         # Number of future candlesticks to predict
+  max_context: 512                           # Maximum context length for the Transformer
+  clip: 5.0                                  # Clipping range for z-score normalized data
+  train_ratio: 0.9                           # Fraction of data for training (chronological split)
+  val_ratio: 0.1                             # Fraction of data for validation
+  test_ratio: 0.0                            # Fraction of data for testing (0 = use val as test)
+
+training:
+  # Separate epoch counts for each training stage
+  tokenizer_epochs: 30                       # Epochs for Stage 1 (tokenizer finetuning)
+  basemodel_epochs: 20                       # Epochs for Stage 2 (predictor finetuning)
+  batch_size: 32                             # Batch size per GPU
+  log_interval: 50                           # Log training metrics every N steps
+  num_workers: 6                             # DataLoader worker processes
+  seed: 42                                   # Random seed for reproducibility
+
+  # Learning rates
+  tokenizer_learning_rate: 0.0002            # Stage 1 learning rate (AdamW)
+  predictor_learning_rate: 0.000001          # Stage 2 learning rate (AdamW, much lower)
+
+  # AdamW optimizer parameters
+  adam_beta1: 0.9
+  adam_beta2: 0.95
+  adam_weight_decay: 0.1
+
+  # Gradient accumulation (increase if GPU memory is limited)
+  accumulation_steps: 1
+
+model_paths:
+  # Pretrained model source (HuggingFace Hub IDs or local paths)
+  pretrained_tokenizer: "NeoQuasar/Kronos-Tokenizer-base"
+  pretrained_predictor: "NeoQuasar/Kronos-base"
+
+  # Experiment naming and output paths
+  exp_name: "my_experiment"
+  base_path: "./finetuned"
+
+  # Auto-generated paths (leave empty to use defaults based on exp_name)
+  base_save_path: ""                         # -> {base_path}/{exp_name}
+  finetuned_tokenizer: ""                    # -> {base_path}/{exp_name}/tokenizer/best_model
+
+  tokenizer_save_name: "tokenizer"
+  basemodel_save_name: "basemodel"
+
+experiment:
+  name: "kronos_csv_finetune"
+  description: "Finetune Kronos on custom CSV data"
+  use_comet: false                           # Enable Comet ML experiment tracking
+
+  # Training phase control
+  train_tokenizer: true                      # Run Stage 1
+  train_basemodel: true                      # Run Stage 2
+
+  # Skip stages that already have saved checkpoints
+  skip_existing: false
+
+  # Set to false to randomly initialize models instead of loading pretrained weights
+  # pre_trained: true                        # Unified setting (overrides both below)
+  # pre_trained_tokenizer: true              # Per-component override
+  # pre_trained_predictor: true              # Per-component override
+
+device:
+  use_cuda: true
+  device_id: 0

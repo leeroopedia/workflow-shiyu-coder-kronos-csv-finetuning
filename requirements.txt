@@ -1,0 +1,9 @@
+torch>=2.0.0
+numpy
+pandas>=2.0.0
+einops>=0.8.0
+huggingface_hub>=0.20.0
+safetensors>=0.4.0
+tqdm>=4.60.0
+pyyaml>=6.0
+matplotlib>=3.7.0
